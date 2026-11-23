@@ -1,11 +1,11 @@
-import MissionSixClient from "./mission-client";
+import InteractiveMission from "@/components/breach/InteractiveMission";
 
 export const metadata = {
   title: "Mission 06: The Stolen Credentials | BREACH",
-  description: "Follow a suspicious visitor through a simulated hotel, collect evidence, and contain an identity theft attempt.",
+  description: "Use a simulated Linux terminal to investigate authentication logs and identify a compromised account.",
 };
 
 export default function MissionSixPage() {
-  return <MissionSixClient />;
+  return <InteractiveMission mode="linux" />;
 }
 
