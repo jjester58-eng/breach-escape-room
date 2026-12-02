@@ -90,3 +90,5 @@
 .room-entry-finish .primary-button{border:0;cursor:pointer;white-space:nowrap}
 @media(max-width:760px){.city-map{height:410px}.city-grid-board{gap:1px;padding:3px}.grid-site>em{font-size:4px}.map-grid-overlay-label{display:none}.room-entry-workspace{grid-template-columns:1fr}.room-entry-shell{padding:0 4%}.room-entry-panel{padding:13px}.room-entry-top{display:block}.room-entry-top>strong{display:block;margin-top:9px}.room-entry-finish{align-items:flex-start;flex-direction:column}}
 @media(max-width:480px){.city-map{height:360px}.grid-site>em{display:none}.map-controls{gap:6px}.map-controls>span{font-size:6px}.map-legend{gap:6px;font-size:6px}.map-legend em{display:none}}
+
+.world-role-select{display:block;margin-top:5px;padding:3px 18px 3px 5px;border:1px solid #344b55;background:#101d24;color:#9eb5bb;font:7px 'DM Mono',monospace;letter-spacing:.3px;max-width:150px}.world-role-select:focus{outline:1px solid var(--c)}
