@@ -30,7 +30,6 @@ export default function Home() {
   const [briefing,setBriefing] = useState(false);
   const [difficulty,setDifficulty] = useState("rookie");
   const [xp,setXp] = useState(0);
-  const [completed,setCompleted] = useState<string[]>([]);
   const [roomsCleared,setRoomsCleared] = useState(0);
   const current = missions[selected];
   const distance = Math.abs(player.x-current.x)+Math.abs(player.y-current.y);
