@@ -1,6 +1,3 @@
-import InteractiveMission from "@/components/breach/InteractiveMission";
-
+import { redirect } from "next/navigation";
 export const metadata = { title: "Mission 03: Hidden Evidence | BREACH" };
-
-export default function MissionThreeGame() { return <InteractiveMission mode="hidden" />; }
-
+export default function MissionThreePlayRedirect() { redirect("/mission-3"); }
