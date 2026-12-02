@@ -16,8 +16,33 @@ const missions = [
   { number:"06", name:"Stolen Credentials", place:"LINUX OPERATIONS", type:"BONUS FIELD LAB", topic:"Investigate a simulated Linux host and identify which account was compromised.", href:"/mission-6", icon:">$", x:21, y:2, bonus:true },
 ];
 const blocked = new Set(["5,2","6,2","7,2","10,6","11,6","12,6","15,3","16,3","17,3","17,8","18,8","19,8","4,12","5,12","20,6","20,7"]);
+
+const questionSets = {
+  rookie: [
+    {q:"What is phishing?",a:["A fake message designed to trick someone","A way to encrypt files","A tool that blocks spam","A computer cable"],correct:0,why:"Phishing uses fake messages to trick people into sharing information or opening something unsafe."},
+    {q:"What does malware mean?",a:["Helpful software","Software designed to harm or misuse a device","A secure website","A computer update"],correct:1,why:"Malware is software created to damage, disrupt, spy on, or gain access to systems."},
+    {q:"Why do websites use HTTPS?",a:["To make pages load brighter","To help protect information sent between you and the site","To stop every attack","To hide the website name"],correct:1,why:"HTTPS encrypts information sent between your browser and the website."},
+    {q:"What should you do with an unexpected email attachment?",a:["Open it quickly","Forward it to friends","Check the sender and report it if suspicious","Rename it"],correct:2,why:"Unexpected attachments can contain malware. Check first and report suspicious messages."},
+    {q:"What is a backup?",a:["A second copy of important data","A password hint","A type of virus","A network address"],correct:0,why:"A backup is another copy of data that can help restore information if the original is lost."}
+  ],
+  analyst: [
+    {q:"A login page has a certificate warning. What is safest?",a:["Ignore it","Stop and verify the site before entering credentials","Refresh until it disappears","Use a different password"],correct:1,why:"A certificate warning can mean the site's identity cannot be trusted."},
+    {q:"What does hashing help an investigator check?",a:["Whether a file has changed","Who owns a computer","How fast a network is","Whether an email is polite"],correct:0,why:"A hash is a digital fingerprint. A changed file usually produces a different hash."},
+    {q:"Which log entry is most suspicious?",a:["A user logs in at a normal time","A scheduled backup completes","Many failed logins followed by a success","A printer runs out of paper"],correct:2,why:"Repeated failures followed by a success may indicate a password attack."},
+    {q:"What does least privilege mean?",a:["Everyone gets admin rights","Users receive only the access needed for their job","No one can access files","Passwords never expire"],correct:1,why:"Least privilege limits damage by reducing unnecessary access."},
+    {q:"What is lateral movement?",a:["An attacker moving between systems inside a network","A user changing desks","A computer restarting","Data moving to backup"],correct:0,why:"Lateral movement is when an attacker uses one foothold to reach other systems."}
+  ],
+  commander: [
+    {q:"Several endpoints show the same malicious process. What is the best initial priority?",a:["Wipe every device immediately","Scope the incident and contain affected systems while preserving evidence","Disable all accounts permanently","Wait for more alerts"],correct:1,why:"Scope and containment reduce spread while preserving evidence needed for response."},
+    {q:"A certificate chain ends at an untrusted root. What does that indicate?",a:["The connection is safe","The browser cannot establish trust in the presented identity","The website has no encryption","The server is offline"],correct:1,why:"Trust depends on a valid chain to a trusted root certificate authority."},
+    {q:"Which action best supports evidence integrity?",a:["Edit suspicious files","Record hashes and maintain a chain of custody","Email evidence to personal accounts","Rename all evidence"],correct:1,why:"Hashes and documented handling help show evidence has not been altered."},
+    {q:"What is the goal of eradication?",a:["Remove the threat and its persistence","Notify every customer first","Restore any backup","Collect more passwords"],correct:0,why:"Eradication removes malware, attacker access, and persistence mechanisms."},
+    {q:"Why segment a network after detecting lateral movement?",a:["Limit access between systems and reduce spread","Make every device public","Remove encryption","Disable backups"],correct:0,why:"Segmentation can restrict attacker movement between network zones."}
+  ]
+};
+
 const modes = [
-  ["⌖","GRID EXPLORATION","Move tile by tile through the city, including its central blocks.","LIVE"],
+  ["⌖","KNOWLEDGE-POWERED MOVEMENT","Answer correctly, roll a die, and travel through the city.","LIVE"],
   ["▤","ROOM WORKBENCHES","Complete a hands-on reinforcement activity before each investigation.","5 ROOMS"],
   ["◇","CONNECTED CASE","Evidence from earlier missions supports later decisions.","1 INCIDENT"],
   [">_","BONUS FIELD LAB","Open the simulated Linux evidence environment after the main campaign.","OPTIONAL"],
@@ -31,6 +56,11 @@ export default function Home() {
   const [difficulty,setDifficulty] = useState("rookie");
   const [xp,setXp] = useState(0);
   const [roomsCleared,setRoomsCleared] = useState(0);
+  const [questionIndex,setQuestionIndex] = useState(0);
+  const [answerState,setAnswerState] = useState<"waiting"|"wrong"|"correct">("waiting");
+  const [canRoll,setCanRoll] = useState(false);
+  const [lastRoll,setLastRoll] = useState<number|null>(null);
+  const question = questionSets[difficulty as keyof typeof questionSets][questionIndex % questionSets[difficulty as keyof typeof questionSets].length];
   const current = missions[selected];
   const distance = Math.abs(player.x-current.x)+Math.abs(player.y-current.y);
   const atLocation = distance===0;
@@ -45,49 +75,42 @@ export default function Home() {
     } catch {}
   }, []);
 
-  const move = useCallback((dx:number,dy:number) => {
-    setPlayer(pos => {
-      const x=Math.max(0,Math.min(COLS-1,pos.x+dx));
-      const y=Math.max(0,Math.min(ROWS-1,pos.y+dy));
-      if(blocked.has(x+","+y)) return pos;
-      const found=missions.findIndex(m=>m.x===x&&m.y===y);
-      if(found>=0)setSelected(found);
-      return {x,y};
-    });
-  },[]);
 
-  const stepToward = useCallback((target:{x:number;y:number}) => {
-    setPlayer(pos => {
-      const dx=target.x===pos.x?0:(target.x>pos.x?1:-1);
-      const dy=target.y===pos.y?0:(target.y>pos.y?1:-1);
-      const candidates=dx!==0?[{x:pos.x+dx,y:pos.y},{x:pos.x,y:pos.y+dy}]:[{x:pos.x,y:pos.y+dy}];
-      const next=candidates.find(p=>p.x>=0&&p.x<COLS&&p.y>=0&&p.y<ROWS&&!blocked.has(p.x+","+p.y));
-      if(!next)return pos;
-      const found=missions.findIndex(m=>m.x===next.x&&m.y===next.y);
-      if(found>=0)setSelected(found);
-      return next;
-    });
-  },[]);
-
+  const answerQuestion = (choice:number) => {
+    if(canRoll) return;
+    if(choice===question.correct) {
+      setAnswerState("correct"); setCanRoll(true); setXp(value=>value+10);
+      try { const saved=JSON.parse(window.localStorage.getItem("breach-campaign")||"{}"); window.localStorage.setItem("breach-campaign",JSON.stringify({...saved,xp:Number(saved.xp||0)+10})); } catch {}
+    } else {
+      setAnswerState("wrong");
+      setTimeout(()=>{setQuestionIndex(value=>value+1);setAnswerState("waiting");},800);
+    }
+  };
+  const rollDice = () => {
+    if(!canRoll || atLocation) return;
+    const roll=Math.floor(Math.random()*6)+1; setLastRoll(roll);
+    const target=current; let pos={...player};
+    for(let step=0;step<roll;step++) {
+      const queue=[{p:pos,path:[]}]; const seen=new Set([pos.x+","+pos.y]); let route=null as {x:number;y:number}[]|null;
+      while(queue.length && !route) {
+        const item=queue.shift()!;
+        if(item.p.x===target.x && item.p.y===target.y){route=item.path;break;}
+        for(const n of [{x:item.p.x+1,y:item.p.y},{x:item.p.x-1,y:item.p.y},{x:item.p.x,y:item.p.y+1},{x:item.p.x,y:item.p.y-1}]) {
+          const key=n.x+","+n.y;
+          if(n.x<0||n.x>=COLS||n.y<0||n.y>=ROWS||blocked.has(key)||seen.has(key))continue;
+          seen.add(key);queue.push({p:n,path:[...item.path,n]});
+        }
+      }
+      if(!route?.length)break; pos=route[0];
+    }
+    setPlayer(pos);
+    const reached=missions.findIndex(m=>m.x===pos.x&&m.y===pos.y); if(reached>=0)setSelected(reached);
+    setCanRoll(false);setAnswerState("waiting");setQuestionIndex(value=>value+1);
+  };
   const enter = useCallback(() => {
     if(atLocation)router.push(current.href);
   },[atLocation,current.href,router]);
 
-  useEffect(() => {
-    function keys(e:KeyboardEvent) {
-      const target=e.target as HTMLElement|null;
-      if(target && ["INPUT","TEXTAREA","SELECT"].includes(target.tagName))return;
-      const key=e.key.toLowerCase();
-      if(["arrowright","d"].includes(key)){e.preventDefault();move(1,0);}
-      else if(["arrowleft","a"].includes(key)){e.preventDefault();move(-1,0);}
-      else if(["arrowup","w"].includes(key)){e.preventDefault();move(0,-1);}
-      else if(["arrowdown","s"].includes(key)){e.preventDefault();move(0,1);}
-      else if(key==="enter"){e.preventDefault();enter();}
-      else if(key==="escape")setBriefing(false);
-    }
-    window.addEventListener("keydown",keys);
-    return () => window.removeEventListener("keydown",keys);
-  },[move,enter]);
 
   function cellTerrain(x:number,y:number) {
     if(blocked.has(x+","+y))return "grid-cell-building";
@@ -103,7 +126,7 @@ export default function Home() {
       <div className="world-player"><span className="player-avatar">J</span><span><strong>{difficulty==="rookie"?"ROOKIE INVESTIGATOR":difficulty==="analyst"?"SECURITY ANALYST":"INCIDENT COMMANDER"}</strong><small>FIELD AGENT · {xp} XP</small><select className="world-role-select" aria-label="Campaign difficulty" value={difficulty} onChange={event=>{setDifficulty(event.target.value);try{window.localStorage.setItem("breach:difficulty",event.target.value);}catch{}}}><option value="rookie">Rookie path</option><option value="analyst">Analyst path</option><option value="commander">Commander path</option></select></span></div>
     </header>
     <section className="world-intro">
-      <div><div className="world-kicker">THE CITY IS YOURS TO INVESTIGATE <span>/</span> TILE-BY-TILE EXPLORATION</div><h1>ONE CITY.<br/><em>ONE BREACH.</em></h1><p>A connected incident has spread across the city. Walk the blocks, enter locations, complete the room workbench, and investigate the attack. The whole grid is open to explore—including the middle of the city.</p></div>
+      <div><div className="world-kicker">THE CITY IS YOURS TO INVESTIGATE <span>/</span> ANSWER · ROLL · MOVE</div><h1>ONE CITY.<br/><em>ONE BREACH.</em></h1><p>A connected incident has spread across the city. Answer cybersecurity questions, roll the die, and move your agent across the city. Reach a location to begin its investigation.</p></div>
       <div className="world-stats"><div><strong>05</strong><small>CORE MISSIONS</small></div><div><strong>06</strong><small>LOCATIONS</small></div><div><strong>{roomsCleared}</strong><small>ROOMS CLEARED</small></div></div>
     </section>
     <section className="world-layout">
@@ -115,21 +138,24 @@ export default function Home() {
               const missionIndex=missions.findIndex(m=>m.x===x&&m.y===y);
               const mission=missions[missionIndex];
               const isPlayer=player.x===x&&player.y===y;
-              return <button key={x+"-"+y} role="gridcell" aria-label={mission?mission.name:isPlayer?"Your current location":"City tile "+(x+1)+", "+(y+1)} className={"city-grid-cell "+cellTerrain(x,y)+(mission?" grid-cell-mission":"")+(isPlayer?" grid-cell-player":"")} onClick={()=>{if(mission){setSelected(missionIndex);stepToward({x,y});}else stepToward({x,y});}}>
+              return <div key={x+"-"+y} role="gridcell" aria-label={mission?mission.name:isPlayer?"Your current location":"City tile "+(x+1)+", "+(y+1)} className={"city-grid-cell "+cellTerrain(x,y)+(mission?" grid-cell-mission":"")+(isPlayer?" grid-cell-player":"")}>
                 {mission&&<span className="grid-site"><b>{mission.icon}</b><small>{mission.number}</small><em>{mission.place}</em></span>}
                 {isPlayer&&<span className="grid-player-token"><b>▲</b><small>YOU</small></span>}
                 {!mission&&!isPlayer&&blocked.has(x+","+y)&&<span className="grid-building-mark">▦</span>}
-              </button>;
+              </div>;
             }))}
           </div>
           <div className="map-grid-overlay-label">CENTRAL CITY GRID / ALL BLOCKS EXPLORABLE</div>
           <div className="map-compass">N<br/><strong>↑</strong></div>
           <div className="map-legend"><span><i/> YOUR AGENT</span><span><b/> MISSION SITE</span><span><em/> BUILDING</span></div>
         </div>
-        <div className="map-controls">
-          <div className="map-dpad"><button onClick={()=>move(0,-1)} aria-label="Move north">↑</button><button onClick={()=>move(-1,0)} aria-label="Move west">←</button><button onClick={()=>move(0,1)} aria-label="Move south">↓</button><button onClick={()=>move(1,0)} aria-label="Move east">→</button></div>
-          <span><b>MOVE</b> WASD / ARROW KEYS <i/> <b>ENTER</b> ENTER ROOM <i/> <b>STEP</b> ONE TILE AT A TIME</span>
-          <small>SELECT A TILE OR USE THE KEYS</small>
+        <div className="travel-quiz">
+          <div className="travel-quiz-head"><span>FIELD KNOWLEDGE CHECK</span><b>{difficulty==="rookie"?"ROOKIE":difficulty==="analyst"?"ANALYST":"COMMANDER"} PATH</b></div>
+          <div className="travel-question">{question.q}</div>
+          <div className="travel-answers">{question.a.map((answer,index)=><button key={answer} disabled={canRoll} className="travel-answer" onClick={()=>answerQuestion(index)}><b>{String.fromCharCode(65+index)}</b>{answer}</button>)}</div>
+          {answerState==="wrong"&&<div className="travel-feedback wrong">NOT QUITE. Try the next question. No movement yet.</div>}
+          {answerState==="correct"&&<div className="travel-feedback right">CORRECT. {question.why}</div>}
+          <div className="travel-dice-row"><div className="travel-dice">{lastRoll??"?"}</div><div className="travel-dice-copy"><strong>{canRoll?"YOUR TURN TO ROLL":atLocation?"LOCATION REACHED":"ANSWER TO UNLOCK THE DIE"}</strong><small>{atLocation?"You made it. Enter the building to begin.":canRoll?"Roll once. Your agent moves that many city spaces.":"Correct answers earn 10 XP and one dice roll."}</small></div><button className="roll-dice-button" disabled={!canRoll||atLocation} onClick={rollDice}>{canRoll?"ROLL DICE":"DICE LOCKED"} <span>⚄</span></button></div>
         </div>
       </div>
       <aside className="mission-dossier">
@@ -149,6 +175,6 @@ export default function Home() {
     <section className="world-alert"><b className="alert-icon">!</b><div><strong>INCIDENT ALERT</strong><p>Unauthorized access detected. Evidence across the city may be compromised. All people, systems, and events in BREACH are fictional training simulations.</p></div><small>THREAT LEVEL: ELEVATED</small></section>
     <footer className="world-footer"><span>BREACH<span className="world-period">.</span> <small>CYBERSECURITY CAMPAIGN</small></span><span>FICTIONAL TRAINING ENVIRONMENT · NO LIVE SYSTEMS</span></footer>
     <button className="briefing-help" onClick={()=>setBriefing(true)} aria-label="Campaign controls">?</button>
-    {briefing&&<div className="briefing-overlay" role="dialog" aria-modal="true"><div className="briefing-card"><button className="briefing-close" onClick={()=>setBriefing(false)}>×</button><div className="world-kicker">MISSION CONTROL / BRIEFING</div><h2>YOUR NEXT MOVE.</h2><p>Move one tile at a time with WASD or the arrow keys. You can walk through the center of the city. Reach a mission marker, then press Enter to enter its room. Each room starts with a hands-on evidence workbench before the main investigation.</p><button className="enter-location" onClick={()=>setBriefing(false)}>UNDERSTOOD <span>→</span></button></div></div>}
+    {briefing&&<div className="briefing-overlay" role="dialog" aria-modal="true"><div className="briefing-card"><button className="briefing-close" onClick={()=>setBriefing(false)}>×</button><div className="world-kicker">MISSION CONTROL / BRIEFING</div><h2>YOUR NEXT MOVE.</h2><p>Answer the vocabulary or procedure question. A correct answer unlocks the six-sided die. Roll to move that many spaces toward the selected location. A wrong answer gives you a new question, but no movement. Reach a building to enter its mission.</p><button className="enter-location" onClick={()=>setBriefing(false)}>UNDERSTOOD <span>→</span></button></div></div>}
   </main>;
 }
