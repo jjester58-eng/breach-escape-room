@@ -1,6 +1,3 @@
-import InteractiveMission from "@/components/breach/InteractiveMission";
-
+import { redirect } from "next/navigation";
 export const metadata = { title: "Mission 01: The Infiltration | BREACH" };
-
-export default function MissionOneGame() { return <InteractiveMission mode="infiltration" />; }
-
+export default function MissionOnePlayRedirect() { redirect("/mission-1"); }
