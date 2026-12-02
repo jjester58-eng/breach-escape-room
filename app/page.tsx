@@ -34,15 +34,12 @@ export default function Home() {
   const current = missions[selected];
   const distance = Math.abs(player.x-current.x)+Math.abs(player.y-current.y);
   const atLocation = distance===0;
-  const completed = useMemo(() => {
-    if (typeof window === "undefined") return [];
-    try { return JSON.parse(window.localStorage.getItem("breach-campaign")||"{}").completedMissions ?? []; } catch { return []; }
-  }, []);
-
   useEffect(() => {
     try {
       const saved = JSON.parse(window.localStorage.getItem("breach-campaign")||"{}");
       setXp(Number(saved.xp||0));
+      const roomIds = ["mission-1","mission-2","mission-3","mission-4","mission-5"];
+      setRoomsCleared(roomIds.filter(id => window.localStorage.getItem("breach:room-entry:" + id) === "complete").length);
       const role=window.localStorage.getItem("breach:difficulty");
       if(role==="rookie"||role==="analyst"||role==="commander")setDifficulty(role);
     } catch {}
