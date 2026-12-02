@@ -1,4 +1,5 @@
 import MissionFourClient from "./mission-client";
+import RoomEntry from "@/components/breach/RoomEntry";
 
 export const metadata = {
   title: "Mission 04: Network Under Attack | BREACH",
@@ -6,5 +7,5 @@ export const metadata = {
 };
 
 export default function MissionFourPage() {
-  return <MissionFourClient />;
+  return <RoomEntry mission="mission-4"><MissionFourClient /></RoomEntry>;
 }
