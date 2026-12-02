@@ -75,16 +75,23 @@ The application is designed around a shared game engine with modular mission con
 
 ## Development Status
 
-**Current phase: Foundation and initial deployment**
+**Current phase: Campaign integration and classroom playtesting**
 
-Planned development stages:
+Current implementation includes:
 
-1. Establish the application foundation and visual interface.
-2. Build a playable version of Mission 1.
-3. Develop the remaining four missions.
-4. Integrate difficulty levels, scoring, hints, and progress tracking.
-5. Create the final incident report and teacher resources.
-6. Evaluate opportunities for future classroom features.
+- Five connected mission investigations and an optional simulated Linux field lab.
+- Three difficulty roles: Rookie Investigator, Security Analyst, and Incident Commander.
+- A tile-based city campaign map with keyboard and on-screen movement.
+- Hands-on room-entry workbenches that reinforce each mission's technical concepts without relying on another multiple-choice quiz.
+- Mission-specific evidence, scoring, hints, timers where appropriate, and browser-based progress saving.
+- A final incident report experience in the response mission.
+
+Next priorities:
+
+1. Complete campaign-wide progress and unlock integration.
+2. Playtest the room activities and grid movement on student devices.
+3. Verify all mission difficulty paths and accessibility.
+4. Add teacher resources and classroom deployment checks.
 
 ## Getting Started
 
