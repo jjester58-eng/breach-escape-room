@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import "./game-world.css";
@@ -15,7 +15,7 @@ const missions = [
   { number:"05", name:"Incident Response", place:"COMMAND HQ", type:"INCIDENT COMMAND CENTER", topic:"Coordinate containment, eradication, recovery, and lessons learned.", href:"/mission-5", icon:"⬡", x:21, y:10 },
   { number:"06", name:"Stolen Credentials", place:"LINUX OPERATIONS", type:"BONUS FIELD LAB", topic:"Investigate a simulated Linux host and identify which account was compromised.", href:"/mission-6", icon:">$", x:21, y:2, bonus:true },
 ];
-const blocked = new Set(["6,1","6,2","6,3","6,4","6,5","6,6","6,7","6,8","6,9","6,10","6,11","6,12","14,2","14,3","14,4","14,5","14,6","14,7","14,8","14,9","14,10","14,11","14,12","10,7","11,7","12,7","17,8","18,8","19,8"]);
+const blocked = new Set(["5,2","6,2","7,2","10,6","11,6","12,6","15,3","16,3","17,3","17,8","18,8","19,8","4,12","5,12","20,6","20,7"]);
 const modes = [
   ["⌖","GRID EXPLORATION","Move tile by tile through the city, including its central blocks.","LIVE"],
   ["▤","ROOM WORKBENCHES","Complete a hands-on reinforcement activity before each investigation.","5 ROOMS"],
@@ -30,6 +30,8 @@ export default function Home() {
   const [briefing,setBriefing] = useState(false);
   const [difficulty,setDifficulty] = useState("rookie");
   const [xp,setXp] = useState(0);
+  const [completed,setCompleted] = useState<string[]>([]);
+  const [roomsCleared,setRoomsCleared] = useState(0);
   const current = missions[selected];
   const distance = Math.abs(player.x-current.x)+Math.abs(player.y-current.y);
   const atLocation = distance===0;
@@ -102,11 +104,11 @@ export default function Home() {
     <header className="world-topbar">
       <Link className="world-brand" href="/"><span className="world-brand-mark">B</span><span>BREACH<span className="world-period">.</span></span></Link>
       <div className="world-season"><i className="live-dot"/> CAMPAIGN 01 <b/> INCIDENT 2026-0417</div>
-      <div className="world-player"><span className="player-avatar">J</span><span><strong>{difficulty==="rookie"?"ROOKIE INVESTIGATOR":difficulty==="analyst"?"SECURITY ANALYST":"INCIDENT COMMANDER"}</strong><small>LEVEL 01 · FIELD AGENT · {xp} XP</small></span></div>
+      <div className="world-player"><span className="player-avatar">J</span><span><strong>{difficulty==="rookie"?"ROOKIE INVESTIGATOR":difficulty==="analyst"?"SECURITY ANALYST":"INCIDENT COMMANDER"}</strong><small>FIELD AGENT · {xp} XP</small><select className="world-role-select" aria-label="Campaign difficulty" value={difficulty} onChange={event=>{setDifficulty(event.target.value);try{window.localStorage.setItem("breach:difficulty",event.target.value);}catch{}}}><option value="rookie">Rookie path</option><option value="analyst">Analyst path</option><option value="commander">Commander path</option></select></span></div>
     </header>
     <section className="world-intro">
       <div><div className="world-kicker">THE CITY IS YOURS TO INVESTIGATE <span>/</span> TILE-BY-TILE EXPLORATION</div><h1>ONE CITY.<br/><em>ONE BREACH.</em></h1><p>A connected incident has spread across the city. Walk the blocks, enter locations, complete the room workbench, and investigate the attack. The whole grid is open to explore—including the middle of the city.</p></div>
-      <div className="world-stats"><div><strong>05</strong><small>CORE MISSIONS</small></div><div><strong>06</strong><small>LOCATIONS</small></div><div><strong>{completed.length}</strong><small>ROOMS CLEARED</small></div></div>
+      <div className="world-stats"><div><strong>05</strong><small>CORE MISSIONS</small></div><div><strong>06</strong><small>LOCATIONS</small></div><div><strong>{roomsCleared}</strong><small>ROOMS CLEARED</small></div></div>
     </section>
     <section className="world-layout">
       <div className="city-map-panel">
