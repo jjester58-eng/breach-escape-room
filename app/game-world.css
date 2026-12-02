@@ -92,3 +92,27 @@
 @media(max-width:480px){.city-map{height:360px}.grid-site>em{display:none}.map-controls{gap:6px}.map-controls>span{font-size:6px}.map-legend{gap:6px;font-size:6px}.map-legend em{display:none}}
 
 .world-role-select{display:block;margin-top:5px;padding:3px 18px 3px 5px;border:1px solid #344b55;background:#101d24;color:#9eb5bb;font:7px 'DM Mono',monospace;letter-spacing:.3px;max-width:150px}.world-role-select:focus{outline:1px solid var(--c)}
+
+/* Knowledge question and dice travel panel */
+.travel-quiz{padding:13px 15px 14px;border-top:1px solid #2b414b;background:linear-gradient(120deg,#101e26,#0c171e)}
+.travel-quiz-head{display:flex;justify-content:space-between;gap:12px;color:#61d9ce;font:8px 'DM Mono',monospace;letter-spacing:1px}
+.travel-quiz-head b{color:#ff9c8b;font-weight:400}
+.travel-question{margin:10px 0 9px;color:#f0f6f6;font:700 19px 'Barlow Condensed',sans-serif;letter-spacing:.2px}
+.travel-answers{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.travel-answer{display:flex;align-items:center;gap:8px;min-height:37px;padding:7px 9px;border:1px solid #304650;background:#14242c;color:#c4d2d6;text-align:left;font:10px 'DM Sans',sans-serif;cursor:pointer}
+.travel-answer:hover:not(:disabled){border-color:#61d9ce;background:#1b3338}
+.travel-answer:disabled{cursor:default;opacity:.68}
+.travel-answer>b{display:grid;place-items:center;width:18px;height:18px;flex:0 0 auto;border:1px solid #49636c;color:#61d9ce;font:8px 'DM Mono',monospace}
+.travel-feedback{margin-top:8px;padding:7px 9px;font:9px 'DM Mono',monospace;line-height:1.5}
+.travel-feedback.wrong{border-left:2px solid #ff654d;background:#301d1a;color:#ffb1a4}
+.travel-feedback.right{border-left:2px solid #61d9ce;background:#102c2a;color:#b8eee5}
+.travel-dice-row{display:flex;align-items:center;gap:11px;margin-top:11px;padding-top:10px;border-top:1px solid #263a44}
+.travel-dice{width:42px;height:42px;flex:0 0 auto;display:grid;place-items:center;border:1px solid #78918f;border-radius:7px;background:linear-gradient(145deg,#e8f1ed,#b9ccc6);color:#10201f;box-shadow:0 3px 0 #6d837e;font:800 26px 'Barlow Condensed',sans-serif}
+.travel-dice-copy{min-width:0;flex:1}
+.travel-dice-copy strong,.travel-dice-copy small{display:block}
+.travel-dice-copy strong{color:#d7e4e5;font:8px 'DM Mono',monospace;letter-spacing:.5px}
+.travel-dice-copy small{margin-top:4px;color:#8398a0;font-size:9px;line-height:1.4}
+.roll-dice-button{display:flex;align-items:center;gap:10px;padding:12px 13px;border:1px solid #ff8b78;background:#ff654d;color:#11181c;font:700 9px 'DM Mono',monospace;letter-spacing:.6px;cursor:pointer;white-space:nowrap}
+.roll-dice-button span{font-size:17px}
+.roll-dice-button:disabled{border-color:#3c5059;background:#1b2a32;color:#687d85;cursor:not-allowed}
+@media(max-width:560px){.travel-answers{grid-template-columns:1fr}.travel-question{font-size:18px}.travel-dice-row{flex-wrap:wrap}.travel-dice-copy{min-width:calc(100% - 60px)}.roll-dice-button{width:100%;justify-content:space-between}}
