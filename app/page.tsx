@@ -138,7 +138,7 @@ export default function Home() {
               const missionIndex=missions.findIndex(m=>m.x===x&&m.y===y);
               const mission=missions[missionIndex];
               const isPlayer=player.x===x&&player.y===y;
-              return <div key={x+"-"+y} role="gridcell" aria-label={mission?mission.name:isPlayer?"Your current location":"City tile "+(x+1)+", "+(y+1)} className={"city-grid-cell "+cellTerrain(x,y)+(mission?" grid-cell-mission":"")+(isPlayer?" grid-cell-player":"")}>
+              return <div key={x+"-"+y} role="gridcell" aria-label={mission?mission.name:isPlayer?"Your current location":"City tile "+(x+1)+", "+(y+1)} className={"city-grid-cell "+cellTerrain(x,y)+(mission?" grid-cell-mission":"")+(isPlayer?" grid-cell-player":"")} onClick={()=>{if(mission)setSelected(missionIndex);}}>
                 {mission&&<span className="grid-site"><b>{mission.icon}</b><small>{mission.number}</small><em>{mission.place}</em></span>}
                 {isPlayer&&<span className="grid-player-token"><b>▲</b><small>YOU</small></span>}
                 {!mission&&!isPlayer&&blocked.has(x+","+y)&&<span className="grid-building-mark">▦</span>}
