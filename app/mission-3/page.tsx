@@ -1,4 +1,5 @@
 import MissionThreeClient from "./mission-client";
+import RoomEntry from "@/components/breach/RoomEntry";
 
 export const metadata = {
   title: "Mission 03: Hidden Evidence | BREACH",
@@ -6,5 +7,5 @@ export const metadata = {
 };
 
 export default function MissionThreePage() {
-  return <MissionThreeClient />;
+  return <RoomEntry mission="mission-3"><MissionThreeClient /></RoomEntry>;
 }
