@@ -91,7 +91,7 @@ export default function Home() {
     const roll=Math.floor(Math.random()*6)+1; setLastRoll(roll);
     const target=current; let pos={...player};
     for(let step=0;step<roll;step++) {
-      const queue=[{p:pos,path:[]}]; const seen=new Set([pos.x+","+pos.y]); let route=null as {x:number;y:number}[]|null;
+      const queue: {p:{x:number;y:number};path:{x:number;y:number}[]}[]=[{p:pos,path:[]}]; const seen=new Set([pos.x+","+pos.y]); let route=null as {x:number;y:number}[]|null;
       while(queue.length && !route) {
         const item=queue.shift()!;
         if(item.p.x===target.x && item.p.y===target.y){route=item.path;break;}
