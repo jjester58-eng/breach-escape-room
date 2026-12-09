@@ -116,11 +116,11 @@ export default function RoomEntry({ mission, children }: { mission: string; chil
     setReady(true);
   }
 
-  if (ready) return <>{children}</>;
+  if (ready) return <><Link href={"/virtual-lab?mission=" + mission} className="virtual-lab-shortcut">▣ OPEN VIRTUAL WORKSTATION</Link>{children}</>;
 
   return <main className="room-entry-shell">
     <nav className="game-nav"><Link className="brand" href="/"><span className="brand-mark">B</span><span>BREACH<span className="brand-period">.</span></span></Link><span className="mission-nav-label">FIELD WORK / ROOM ENTRY</span><span className="topbar-status"><i/> SIMULATION ACTIVE</span></nav>
-    <header className="room-entry-heading"><Link href="/" className="back-link">← RETURN TO CITY GRID</Link><div className="eyebrow">LOCATION ACCESS / PRE-MISSION REINFORCEMENT</div><h1>{room.title}<span className="accent">.</span></h1><p>{room.subtitle}</p></header>
+    <header className="room-entry-heading"><div className="room-entry-links"><Link href="/" className="back-link">← RETURN TO CITY GRID</Link><Link href={"/virtual-lab?mission=" + mission} className="virtual-lab-link">▣ OPEN VIRTUAL WORKSTATION ↗</Link></div><div className="eyebrow">LOCATION ACCESS / PRE-MISSION REINFORCEMENT</div><h1>{room.title}<span className="accent">.</span></h1><p>{room.subtitle}</p></header>
     <section className="room-entry-panel">
       <div className="room-entry-top"><div><span className="panel-kicker">INTERACTIVE WORKBENCH</span><h2>{room.task}</h2></div><strong>{Object.keys(sorted).length} / {room.items.length} FILED</strong></div>
       <div className="room-entry-progress"><i><span style={{width:(Object.keys(sorted).length / room.items.length * 100) + "%"}}/></i></div>
