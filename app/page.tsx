@@ -60,6 +60,8 @@ export default function Home() {
   const [answerState,setAnswerState] = useState<"waiting"|"wrong"|"correct">("waiting");
   const [canRoll,setCanRoll] = useState(false);
   const [lastRoll,setLastRoll] = useState<number|null>(null);
+  const [isMoving,setIsMoving] = useState(false);
+  const [lastMove,setLastMove] = useState("");
   const question = questionSets[difficulty as keyof typeof questionSets][questionIndex % questionSets[difficulty as keyof typeof questionSets].length];
   const current = missions[selected];
   const distance = Math.abs(player.x-current.x)+Math.abs(player.y-current.y);
@@ -86,26 +88,46 @@ export default function Home() {
       setTimeout(()=>{setQuestionIndex(value=>value+1);setAnswerState("waiting");},800);
     }
   };
-  const rollDice = () => {
-    if(!canRoll || atLocation) return;
-    const roll=Math.floor(Math.random()*6)+1; setLastRoll(roll);
-    const target=current; let pos={...player};
+  const rollDice = async () => {
+    if(!canRoll || atLocation || isMoving) return;
+    const roll=Math.floor(Math.random()*6)+1;
+    setLastRoll(roll);
+    setIsMoving(true);
+    setLastMove("Rolling " + roll + " — plotting route...");
+
+    let pos={...player};
+    let moved=0;
     for(let step=0;step<roll;step++) {
-      const queue: {p:{x:number;y:number};path:{x:number;y:number}[]}[]=[{p:pos,path:[]}]; const seen=new Set([pos.x+","+pos.y]); let route=null as {x:number;y:number}[]|null;
+      const queue: {p:{x:number;y:number};path:{x:number;y:number}[]}[]=[{p:pos,path:[]}];
+      const seen=new Set([pos.x+","+pos.y]);
+      let route: {x:number;y:number}[]|null=null;
       while(queue.length && !route) {
         const item=queue.shift()!;
-        if(item.p.x===target.x && item.p.y===target.y){route=item.path;break;}
+        if(item.p.x===current.x && item.p.y===current.y){route=item.path;break;}
         for(const n of [{x:item.p.x+1,y:item.p.y},{x:item.p.x-1,y:item.p.y},{x:item.p.x,y:item.p.y+1},{x:item.p.x,y:item.p.y-1}]) {
           const key=n.x+","+n.y;
           if(n.x<0||n.x>=COLS||n.y<0||n.y>=ROWS||blocked.has(key)||seen.has(key))continue;
-          seen.add(key);queue.push({p:n,path:[...item.path,n]});
+          seen.add(key);
+          queue.push({p:n,path:[...item.path,n]});
         }
       }
-      if(!route?.length)break; pos=route[0];
+      if(!route?.length) break;
+      pos=route[0];
+      setPlayer({...pos});
+      moved++;
+      setLastMove("Moving " + moved + " of " + roll + " spaces");
+      const reached=missions.findIndex(m=>m.x===pos.x&&m.y===pos.y);
+      if(reached>=0) {
+        setSelected(reached);
+        break;
+      }
+      await new Promise(resolve=>window.setTimeout(resolve,320));
     }
-    setPlayer(pos);
-    const reached=missions.findIndex(m=>m.x===pos.x&&m.y===pos.y); if(reached>=0)setSelected(reached);
-    setCanRoll(false);setAnswerState("waiting");setQuestionIndex(value=>value+1);
+    setLastMove(moved>0 ? "Moved " + moved + " space" + (moved===1?"":"s") : "No open route found");
+    setIsMoving(false);
+    setCanRoll(false);
+    setAnswerState("waiting");
+    setQuestionIndex(value=>value+1);
   };
   const enter = useCallback(() => {
     if(atLocation)router.push(current.href);
@@ -155,7 +177,7 @@ export default function Home() {
           <div className="travel-answers">{question.a.map((answer,index)=><button key={answer} disabled={canRoll} className="travel-answer" onClick={()=>answerQuestion(index)}><b>{String.fromCharCode(65+index)}</b>{answer}</button>)}</div>
           {answerState==="wrong"&&<div className="travel-feedback wrong">NOT QUITE. Try the next question. No movement yet.</div>}
           {answerState==="correct"&&<div className="travel-feedback right">CORRECT. {question.why}</div>}
-          <div className="travel-dice-row"><div className="travel-dice">{lastRoll??"?"}</div><div className="travel-dice-copy"><strong>{canRoll?"YOUR TURN TO ROLL":atLocation?"LOCATION REACHED":"ANSWER TO UNLOCK THE DIE"}</strong><small>{atLocation?"You made it. Enter the building to begin.":canRoll?"Roll once. Your agent moves that many city spaces.":"Correct answers earn 10 XP and one dice roll."}</small></div><button className="roll-dice-button" disabled={!canRoll||atLocation} onClick={rollDice}>{canRoll?"ROLL DICE":"DICE LOCKED"} <span>⚄</span></button></div>
+          <div className="travel-dice-row"><div className="travel-dice">{lastRoll??"?"}</div><div className="travel-dice-copy"><strong>{canRoll?"YOUR TURN TO ROLL":atLocation?"LOCATION REACHED":"ANSWER TO UNLOCK THE DIE"}</strong><small>{isMoving?lastMove:lastMove|| (atLocation?"You made it. Enter the building to begin.":canRoll?"Roll once. Your agent moves that many city spaces.":"Correct answers earn 10 XP and one dice roll.")}</small></div><button className="roll-dice-button" disabled={!canRoll||atLocation||isMoving} onClick={rollDice}>{isMoving?"MOVING...":canRoll?"ROLL DICE":"DICE LOCKED"} <span>⚄</span></button></div>
         </div>
       </div>
       <aside className="mission-dossier">
