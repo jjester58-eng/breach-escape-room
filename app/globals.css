@@ -718,3 +718,9 @@ h2 { margin: 12px 0 0; font-family: 'Barlow Condensed', sans-serif; font-size: 4
 @media(max-width:760px) { .interactive-room-grid,.interactive-choice-grid { grid-template-columns:1fr; }.interactive-room { min-height:0; }.impostor-meter-row { grid-template-columns:1fr; }.impostor-scene { min-height:190px;padding:18px; }.suspect-avatar { margin-left:5%; }.patrol-avatar { margin-right:5%; }.scene-caption { font-size:9px; }.linux-terminal pre { min-height:190px; }.linux-terminal form { flex-wrap:wrap; }.linux-terminal form label { width:100%; } }
 @media(prefers-reduced-motion:reduce) { .interactive-progress i,.impostor-meter i,.scene-avatar { transition:none!important; } }
 
+
+/* BREACH virtual workstation entry points */
+.room-entry-links{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.virtual-lab-link{display:inline-flex;align-items:center;padding:9px 12px;border:1px solid #3d7774;background:#102b2c;color:#82e7dc;font:9px 'DM Mono',monospace;letter-spacing:.6px}
+.virtual-lab-shortcut{position:fixed;right:18px;bottom:18px;z-index:80;padding:12px 15px;border:1px solid #3d7774;background:#102b2c;color:#82e7dc;box-shadow:0 8px 30px #0009;font:9px 'DM Mono',monospace;letter-spacing:.6px}
+.virtual-lab-link:hover,.virtual-lab-shortcut:hover{background:#1a4645;color:#fff}
